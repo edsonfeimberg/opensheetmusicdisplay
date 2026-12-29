@@ -16,6 +16,11 @@ export class UnknownExpression extends AbstractExpression {
     private textAlignment: TextAlignmentEnum;
     private staffNumber: number;
     public fontStyle: FontStyles;
+    /** Undefined for EngravingRules.UnknownTextHeight. */
+    public fontHeight: number;
+    /** Whether the text is a sign of a playing technique, like "let ring": it starts at its note instead of being centered on it,
+     *  and is level with the others of its staffline (MusicSheetCalculator.placeTechniqueTexts()). */
+    public isTechnique: boolean = false;
     public defaultYXml: number;
 
     public get Label(): string {

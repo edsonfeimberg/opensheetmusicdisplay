@@ -7,6 +7,7 @@ import { Note } from "../../../src/MusicalScore/VoiceData/Note";
 import { NoteHeadShape } from "../../../src/MusicalScore/VoiceData/Notehead";
 import { TabNote } from "../../../src/MusicalScore/VoiceData/TabNote";
 import { createNote, GpBeat, GpNote, GpScore, GuitarProReader, soundingKey } from "../../../src/Plugins/GuitarPro";
+import { harmonicFret } from "../../../src/Plugins/GuitarPro/TabTechniques";
 import { TestUtils } from "../../Util/TestUtils";
 import { createGp5, createGp7, GUITAR_GPIF } from "../../Util/GuitarProTestFiles";
 
@@ -103,6 +104,13 @@ describe("GuitarProReader", () => {
         expect(keyAt("natural", 2), "the same node").to.equal(55 + 36);
         expect(keyAt("natural", 3.2)).to.equal(55 + 31);
         expect(keyAt("tap", 12), "over the fretted note").to.equal(57 + 12);
+    });
+
+    it("writes harmonics in a tablature", () => {
+        expect(harmonicFret(7, { type: "natural", fret: 7 })).to.equal("<7>");
+        expect(harmonicFret(2, { type: "natural", fret: 2.4 })).to.equal("<2.4>");
+        expect(harmonicFret(0, { type: "semi", fret: 12 }), "the open string is held, not the harmonic alone").to.equal("0 <12>");
+        expect(harmonicFret(5, { type: "artificial", fret: 12 })).to.equal("5 <17>");
     });
 
     it("leaves other files to the MusicXML reader", async () => {

@@ -38,6 +38,7 @@ import { GraphicalMeasure } from "../GraphicalMeasure";
 import { Staff } from "../../VoiceData/Staff";
 import { VexFlowStaffEntry } from "./VexFlowStaffEntry";
 import { CollectionUtil } from "../../../Util/CollectionUtil";
+import { harmonicFret } from "../../../Plugins/GuitarPro/TabTechniques";
 
 /**
  * Helper class, which contains static methods which actually convert
@@ -1387,6 +1388,8 @@ export class VexFlowConverter {
                 (tabPosition as any).fret = "";
             } else if (tabNote.FretParentheses) {
                 (tabPosition as any).fret = `(${tabPosition.fret})`;
+            } else if (tabNote.Techniques?.harmonic && tabPosition.fret as any !== "x") {
+                (tabPosition as any).fret = harmonicFret(tabNote.DisplayedFretNumber, tabNote.Techniques.harmonic);
             }
             tabPositions.push(tabPosition);
             if (tabNote.BendArray && tabNote.isVisible()) {

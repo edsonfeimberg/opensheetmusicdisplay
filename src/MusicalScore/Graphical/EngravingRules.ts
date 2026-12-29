@@ -387,6 +387,15 @@ export class EngravingRules {
     /** Whether to use the XML offset value for expressions, especially wedges (crescendo). See #1477 */
     public UseEndOffsetForExpressions: boolean;
     public UnknownTextHeight: number;
+    /** The height of the signs of playing techniques in Guitar Pro files, e.g. "let ring". They are over most measures of many
+     *  pieces, so they are smaller than other texts. Default 1.2. */
+    public TechniqueTextHeight: number;
+    /** How far to the left of the end of its note such a sign begins, in units. Default 1. */
+    public TechniqueTextXOffset: number;
+    /** The distance between such a sign and what is below it, in units. Default 0.4. */
+    public TechniqueTextYPadding: number;
+    /** The least distance between two such signs on one level, in units. Default 0.4. */
+    public TechniqueTextMinGap: number;
     public VexFlowDefaultNotationFontScale: number;
     public VexFlowDefaultTabFontScale: number;
     public TremoloStrokeScale: number;
@@ -1097,6 +1106,10 @@ export class EngravingRules {
         this.ContinuousDynamicTextHeight = 2.3;
         this.UseEndOffsetForExpressions = true;
         this.UnknownTextHeight = 2.0;
+        this.TechniqueTextHeight = 1.2;
+        this.TechniqueTextXOffset = 1;
+        this.TechniqueTextYPadding = 0.4;
+        this.TechniqueTextMinGap = 0.4;
         this.DynamicExpressionMaxDistance = 2;
         this.DynamicExpressionSpacer = 0.5;
         this.PlaceWordsBesideSameTimeDynamic = true;

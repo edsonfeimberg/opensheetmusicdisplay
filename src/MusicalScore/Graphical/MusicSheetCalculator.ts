@@ -1007,10 +1007,11 @@ export abstract class MusicSheetCalculator {
             relative.x = measures[staffIndex].beginInstructionsWidth + this.rules.RhythmRightMargin;
         }
 
-        const fontHeight: number = this.rules.UnknownTextHeight;
         // Placement, font, color and language of the first words: the first entry (getPlacementOfFirstEntry() etc.) can be a
         //   "cresc." with a placement and font of its own.
         const firstWords: AbstractExpression = wordsEntries[0].expression;
+        const fontHeight: number = (firstWords instanceof UnknownExpression ? firstWords.fontHeight : undefined) ?? this.rules.UnknownTextHeight;
+        const isTechnique: boolean = firstWords instanceof UnknownExpression && firstWords.isTechnique;
         const placement: PlacementEnum = firstWords.Placement;
         const fontStyle: FontStyles = firstWords instanceof UnknownExpression ? firstWords.fontStyle ?? FontStyles.Regular : FontStyles.Italic;
         const insideStaffFromXml: boolean = this.rules.PlaceWordsInsideStafflineFromXml && defaultYXml < 0 && defaultYXml > -50;
@@ -1019,14 +1020,19 @@ export abstract class MusicSheetCalculator {
             this.placeWordsBesideSameTimeDynamic(multiExpression, staffLine, measures[staffIndex], combinedExprString,
                                                  fontStyle, placement, fontHeight, firstWords);
         const dashes: Dashes = wordsEntries.find((entry: MultiExpressionEntry): boolean => entry.expression.Dashes !== undefined)?.expression.Dashes;
-        const graphLabel: GraphicalLabel  = besideDynamic ?? this.calculateLabel(staffLine,
-                                                                relative, combinedExprString,
-                                                                fontStyle,
-                                                                placement,
-                                                                fontHeight,
-                                                                undefined,
-                                                                undefined,
-                                                                dashes ? this.getDashesEndXInStaffLine(dashes, staffLine) : undefined);
+        let graphLabel: GraphicalLabel = besideDynamic;
+        if (!graphLabel && isTechnique) {
+            graphLabel = this.createExpressionLabel(staffLine, combinedExprString, fontStyle, placement, fontHeight, TextAlignmentEnum.LeftBottom);
+            graphLabel.PositionAndShape.RelativePosition = new PointF2D(relative.x - this.rules.TechniqueTextXOffset, 0); // see placeTechniqueTexts()
+        }
+        graphLabel ??= this.calculateLabel(staffLine,
+                                           relative, combinedExprString,
+                                           fontStyle,
+                                           placement,
+                                           fontHeight,
+                                           undefined,
+                                           undefined,
+                                           dashes ? this.getDashesEndXInStaffLine(dashes, staffLine) : undefined);
         graphLabel.SVGClass = "osmd-words";
         const colorXML: string = firstWords.ColorXML;
         if (this.rules.ExpressionsUseXMLColor && colorXML) {
@@ -1049,6 +1055,46 @@ export abstract class MusicSheetCalculator {
         if (besideDynamic) {
             unknownExpression.updateSkyBottomLine(); // calculateLabel() updates the line for the labels it places
         }
+        }
+    }
+
+    /**
+     * Places the signs of playing techniques above each staffline (UnknownExpression.isTechnique, e.g. "let ring"), all on one
+     * level: that of the one that needs the most room. Signs too close to share it take turns on levels one above the other.
+     * Before their dashed lines are calculated, which are level with them.
+     */
+    protected placeTechniqueTexts(): void {
+        for (const musicSystem of this.musicSystems) {
+            for (const staffLine of musicSystem.StaffLines) {
+                const boxes: BoundingBox[] = staffLine.AbstractExpressions.filter((expression: AbstractGraphicalExpression) =>
+                    expression instanceof GraphicalUnknownExpression && expression.Placement === PlacementEnum.Above &&
+                    expression.sourceMultiExpression?.UnknownList[0]?.isTechnique
+                ).map((expression: AbstractGraphicalExpression) => expression.Label.PositionAndShape);
+                const leftOf: (box: BoundingBox) => number = (box: BoundingBox) => box.RelativePosition.x + box.BorderMarginLeft;
+                const rightOf: (box: BoundingBox) => number = (box: BoundingBox) => box.RelativePosition.x + box.BorderMarginRight;
+                boxes.sort((a: BoundingBox, b: BoundingBox) => leftOf(a) - leftOf(b));
+
+                const levels: BoundingBox[][] = [];
+                for (const box of boxes) {
+                    box.RelativePosition.x -= Math.max(0, rightOf(box) - staffLine.PositionAndShape.Size.width);
+                    const level: BoundingBox[] = levels.find((others: BoundingBox[]) =>
+                        rightOf(others[others.length - 1]) + this.rules.TechniqueTextMinGap <= leftOf(box));
+                    if (level) {
+                        level.push(box);
+                    } else {
+                        levels.push([box]);
+                    }
+                }
+                const skyLine: SkyBottomLineCalculator = staffLine.SkyBottomLineCalculator;
+                for (const level of levels) {
+                    const y: number = Math.min(...level.map((box: BoundingBox) => skyLine.getSkyLineMinForLabel(leftOf(box), rightOf(box))))
+                        - this.rules.TechniqueTextYPadding;
+                    for (const box of level) {
+                        box.RelativePosition.y = y;
+                        skyLine.updateSkyLineWithLabel(leftOf(box), rightOf(box), y + box.BorderMarginTop);
+                    }
+                }
+            }
         }
     }
 
@@ -1415,6 +1461,7 @@ export abstract class MusicSheetCalculator {
             this.calculateDashedLinesAfterTexts();
             // calculate all Mood and Unknown Expression
             this.calculateMoodAndUnknownExpressions();
+            this.placeTechniqueTexts();
             this.calculateDashedLinesAfterTexts(); // the dashed lines after words
             if (this.rules.RenderPedals) {
                 // calculate all Pedal Expressions

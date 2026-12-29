@@ -1,6 +1,7 @@
 import { Fraction } from "../../Common/DataObjects/Fraction";
 import { AccidentalEnum, NoteEnum, Pitch } from "../../Common/DataObjects/Pitch";
 import { TieTypes } from "../../Common/Enums/";
+import { FontStyles } from "../../Common/Enums/FontStyles";
 import { EngravingRules } from "../../MusicalScore/Graphical/EngravingRules";
 import { SystemLinesEnum } from "../../MusicalScore/Graphical/SystemLinesEnum";
 import { Instrument } from "../../MusicalScore/Instrument";
@@ -743,6 +744,9 @@ export class GpSheetBuilder {
         }
         if (!line) {
             const expression: UnknownExpression = this.createText(part, text);
+            expression.isTechnique = true;
+            expression.fontStyle = FontStyles.Italic;
+            expression.fontHeight = this.rules.TechniqueTextHeight;
             this.expressionsAt(part, start).addExpression(expression, "");
             line = new Dashes(expression, part.staff.Id, 1, this.measure, start.clone());
             expression.Dashes = line;
