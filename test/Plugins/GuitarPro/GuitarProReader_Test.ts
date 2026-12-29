@@ -6,7 +6,7 @@ import { SourceMeasure } from "../../../src/MusicalScore/VoiceData/SourceMeasure
 import { Note } from "../../../src/MusicalScore/VoiceData/Note";
 import { NoteHeadShape } from "../../../src/MusicalScore/VoiceData/Notehead";
 import { TabNote } from "../../../src/MusicalScore/VoiceData/TabNote";
-import { GpBeat, GpScore, GuitarProReader } from "../../../src/Plugins/GuitarPro";
+import { createNote, GpBeat, GpNote, GpScore, GuitarProReader, soundingKey } from "../../../src/Plugins/GuitarPro";
 import { TestUtils } from "../../Util/TestUtils";
 import { createGp5, createGp7, GUITAR_GPIF } from "../../Util/GuitarProTestFiles";
 
@@ -88,6 +88,21 @@ describe("GuitarProReader", () => {
         expect((notesOf(second, 1)[0] as TabNote).FretParentheses, "the tied note is shown again in the new bar").to.equal(true);
         expect(osmd.Sheet.Repetitions.length).to.equal(1);
         expect(osmd.Sheet.Repetitions[0].UserNumberOfRepetitions).to.equal(2);
+    });
+
+    it("finds the pitch of harmonics", () => {
+        const note: GpNote = { ...createNote(), fret: 2, key: 57 }; // on an open string of 55
+        const keyAt: (type: "natural" | "tap", fret: number) => number = (type: "natural" | "tap", fret: number) =>
+            soundingKey({ ...note, harmonic: { type, fret } });
+
+        expect(soundingKey(note)).to.equal(57);
+        expect(keyAt("natural", 12)).to.equal(55 + 12);
+        expect(keyAt("natural", 7)).to.equal(55 + 19);
+        expect(keyAt("natural", 5)).to.equal(55 + 24);
+        expect(keyAt("natural", 2.4), "three octaves").to.equal(55 + 36);
+        expect(keyAt("natural", 2), "the same node").to.equal(55 + 36);
+        expect(keyAt("natural", 3.2)).to.equal(55 + 31);
+        expect(keyAt("tap", 12), "over the fretted note").to.equal(57 + 12);
     });
 
     it("leaves other files to the MusicXML reader", async () => {

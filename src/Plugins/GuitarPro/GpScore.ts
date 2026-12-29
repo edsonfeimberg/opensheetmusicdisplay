@@ -175,14 +175,23 @@ export function soundingKey(note: GpNote): number {
     return root + harmonicSemitones(note.harmonic);
 }
 
-/** How much higher than its string a harmonic sounds: its lowest partial with a node where the string is touched. */
+/**
+ * How much higher than its string a harmonic sounds. The string is touched at a node, where a half, a third, ... of it ends:
+ * the nearest one counts, as files give the place in whole frets or rounded, e.g. 2 or 2.4 for the node at 2.31.
+ */
 function harmonicSemitones(harmonic: GpHarmonic): number {
-    const touched: number = Math.pow(2, -harmonic.fret / 12);
-    for (let partial: number = 2; partial <= 8; partial++) {
-        const node: number = Math.round(touched * partial);
-        if (node > 0 && node < partial && Math.abs(touched - node / partial) < 0.017) {
-            return Math.round(12 * Math.log2(partial));
+    let nearestDistance: number = 1;
+    let nearestPart: number = 2; // an octave, if no node is near
+    for (let parts: number = 2; parts <= 8; parts++) {
+        for (let sounding: number = 1; sounding < parts; sounding++) {
+            const nodeFret: number = 12 * Math.log2(parts / sounding);
+            const distance: number = Math.abs(nodeFret - harmonic.fret);
+            // a node of fewer parts comes first, e.g. the half before two quarters
+            if (distance < nearestDistance - 0.0001) {
+                nearestDistance = distance;
+                nearestPart = parts;
+            }
         }
     }
-    return 12;
+    return Math.round(12 * Math.log2(nearestPart));
 }

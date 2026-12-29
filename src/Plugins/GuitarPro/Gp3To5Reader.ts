@@ -715,16 +715,13 @@ export class Gp3To5Reader {
         }
     }
 
-    /** Version 5 has the pitch an artificial harmonic sounds at, instead of where the string is touched for it. */
+    /**
+     * Version 5 has the pitch an artificial harmonic is written at, instead of where the string is touched for it: as many frets
+     * over the note as the pitch is semitones over it.
+     */
     private touchedFret(note: GpNote, pitchClass: number, octave: number): number {
-        const interval: number = ((pitchClass - note.key) % 12 + 12) % 12;
-        if (interval === 7) {
-            return 7; // an octave and a fifth
-        }
-        if (interval === 4) {
-            return 4; // two octaves and a third
-        }
-        return octave >= 2 ? 5 : 12;
+        const semitones: number = pitchClass + 12 * octave - note.key % 12;
+        return semitones < 0 ? semitones + 12 : semitones;
     }
 }
 
