@@ -22,6 +22,10 @@ OpusVault draws its scores with this fork. It follows the official releases and 
 Merge the new release's tag into `opusvault`, run `npm test`, and compare the drawings
 (`npm run generate:blessed` before the merge, `npm run test:visual:build` after it).
 
+## Publishing
+
+`npm run build:webpack`, commit and push, then `bin/publish_package_branch.sh`: it prints what goes in the app's package.json.
+
 ## Our changes
 
 Based on 3.0.0.
@@ -29,6 +33,8 @@ Based on 3.0.0.
 | Change | Where | Official files changed | Offered upstream |
 |---|---|---|---|
 | Reads Guitar Pro 3 to 8 files, given to `load()` as a Blob | `src/Plugins/GuitarPro`, `test/Plugins/GuitarPro`, `test/Util/GuitarProTestFiles.ts` | `OpenSheetMusicDisplay.ts` (`loadGuitarPro()`), `TabNote.ts` (`Techniques`), `src/Plugins/index.ts` | no |
+| The notes of a sheet as they sound, for a player: `createPlaybackScore()` | `src/Plugins/Playback`, `test/Plugins/Playback` | `src/Plugins/index.ts` | no |
+| Publishes the build to the branch `package` | `bin/publish_package_branch.sh` | none | no, only for us |
 
 Read, but not drawn yet: whammy bar, vibrato, slides into and out of a note, and the harmonics' `<12>` in tablatures.
 
