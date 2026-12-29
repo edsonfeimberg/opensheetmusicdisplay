@@ -24,7 +24,7 @@ Merge the new release's tag into `opusvault`, run `npm test`, and compare the dr
 
 ## Publishing
 
-`npm run build:webpack`, commit and push, then `bin/publish_package_branch.sh`: it prints what goes in the app's package.json.
+Commit and push, then `bin/publish_package_branch.sh`: it tests, builds, and prints what goes in the app's package.json.
 
 ## Our changes
 

@@ -50,7 +50,7 @@ export class Dynamics {
                 continue;
             }
             const passed: number = Math.min(1, (time - hairpin.start) / (hairpin.end - hairpin.start));
-            loudness += (this.goalOf(hairpin, loudness) - loudness) * passed;
+            loudness = loudness * (1 - passed) + this.goalOf(hairpin, loudness) * passed;
         }
         return loudness;
     }

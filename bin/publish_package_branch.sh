@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Publishes what `npm run build:webpack` built to the branch "package", which npm installs without building it again:
+# Tests and builds, and publishes the build to the branch "package", which npm installs without building it again:
 #   "opensheetmusicdisplay": "github:edsonfeimberg/opensheetmusicdisplay#<commit of the branch>"
 # Commits on that branch are never changed: an app that depends on one keeps it.
 set -euo pipefail
@@ -9,6 +9,8 @@ if [ -n "$(git status --porcelain)" ]; then
     echo "Commit first: the package says which commit it was built from." >&2
     exit 1
 fi
+npx vitest run
+npm run build:webpack
 work=$(mktemp -d)
 trap 'git worktree remove --force "$work"' EXIT
 git fetch --quiet origin package 2>/dev/null || true
@@ -18,7 +20,7 @@ else
     git worktree add --quiet --detach "$work"
     git -C "$work" checkout --quiet --orphan package-new
 fi
-git -C "$work" rm -r --quiet --ignore-unmatch . >/dev/null
+git -C "$work" rm -r --force --quiet --ignore-unmatch . >/dev/null
 mkdir -p "$work/build/dist"
 cp -r build/dist/src "$work/build/dist/src"
 cp build/opensheetmusicdisplay.min.js build/opensheetmusicdisplay.min.js.LICENSE.txt "$work/build/"
