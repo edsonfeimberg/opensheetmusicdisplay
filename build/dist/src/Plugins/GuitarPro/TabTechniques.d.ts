@@ -10,3 +10,5 @@ export interface TabTechniques {
     /** The whammy bar. */
     whammy: GpBendPoint[];
 }
+/** A harmonic in a tablature: where the string is touched is in angle brackets, after the fret that is held, if one is. */
+export declare function harmonicFret(fret: number, harmonic: GpHarmonic): string;

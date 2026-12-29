@@ -238,6 +238,12 @@ export declare abstract class MusicSheetCalculator {
      */
     protected calculateMoodAndUnknownExpression(multiExpression: MultiExpression, measureIndex: number, staffIndex: number): void;
     /**
+     * Places the signs of playing techniques above each staffline (UnknownExpression.isTechnique, e.g. "let ring"), all on one
+     * level: that of the one that needs the most room. Signs too close to share it take turns on levels one above the other.
+     * Before their dashed lines are calculated, which are level with them.
+     */
+    protected placeTechniqueTexts(): void;
+    /**
      * Words and an instantaneous dynamic of the same staff, placement and time are one phrase, engraved on one line, e.g.
      * "più f" or "p dolce": the words go on the dynamic's line, next to it, in the order of the file: the order of the
      * `<direction-type>`s in a `<direction>`, which MusicXML defines as their visual order, or of two `<direction>`s.
