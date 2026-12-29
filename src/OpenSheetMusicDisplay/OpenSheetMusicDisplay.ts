@@ -30,6 +30,7 @@ import { MusicPartManagerIterator } from "../MusicalScore/MusicParts/MusicPartMa
 import { ITransposeCalculator } from "../MusicalScore/Interfaces/ITransposeCalculator";
 import { NoteEnum } from "../Common/DataObjects/Pitch";
 import { TemposCalculator } from "../MusicalScore/ScoreIO/MusicSymbolModules/TemposCalculator";
+import { GpScore, GuitarProReader } from "../Plugins/GuitarPro";
 import { WarmKeeperScoreMxlBase64 } from "./WarmKeeperScore";
 import { CollectionUtil } from "../Util/CollectionUtil";
 
@@ -255,6 +256,9 @@ export class OpenSheetMusicDisplay {
         const fileContentState: ILoadState = { ...loadState, isFileContent: true };
         /** The XML string that `content` was parsed from, if it was given as a string. */
         let parsedXml: string;
+        if (content instanceof Blob && !loadState.isMusicXml) {
+            return this.loadGuitarPro(content, loadState);
+        }
         if (content instanceof Blob) {
             const mxlFile: MXLFile = new MXLFile(content);
             // check if this is a zip / mxl file
@@ -383,6 +387,26 @@ export class OpenSheetMusicDisplay {
         }
 
         return Promise.resolve({});
+    }
+
+    /** Loads the content of a Guitar Pro file, or continues as with a MusicXML if it isn't one. */
+    private async loadGuitarPro(content: Blob, loadState: ILoadState): Promise<{}> {
+        const score: GpScore = await GuitarProReader.readScore(new Uint8Array(await content.arrayBuffer()));
+        if (!score) {
+            return this.continueLoad(content, { ...loadState, isMusicXml: true });
+        }
+        if (loadState.generation !== this.loadGeneration) {
+            throw this.createSupersededLoadError();
+        }
+        this.sheet = GuitarProReader.createMusicSheet(score, loadState.tempTitle, this.rules, [new TemposCalculator()]);
+        this.needBackendUpdate = true;
+        try {
+            this.updateGraphic();
+        } catch (error) {
+            this.reset();
+            throw error;
+        }
+        return {};
     }
 
     /** Creates an Error with the given message, followed by the message of the error that caused it, which is kept as `cause`. */
@@ -2674,6 +2698,8 @@ interface ILoadState {
     /** Whether a string content was read from a file (a Blob, an MXL archive, a URL's response) instead of given by the
      *  app: then it is never taken as a URL (see OpenSheetMusicDisplay.loadContent()). */
     isFileContent: boolean;
+    /** Whether the content is known not to be a Guitar Pro file. */
+    isMusicXml?: boolean;
 }
 
 /** Options for {@link OpenSheetMusicDisplay.renderNext} (incremental, "system by system" rendering). */

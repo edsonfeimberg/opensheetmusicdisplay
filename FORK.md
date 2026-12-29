@@ -28,3 +28,9 @@ Based on 3.0.0.
 
 | Change | Where | Official files changed | Offered upstream |
 |---|---|---|---|
+| Reads Guitar Pro 3 to 8 files, given to `load()` as a Blob | `src/Plugins/GuitarPro`, `test/Plugins/GuitarPro`, `test/Util/GuitarProTestFiles.ts` | `OpenSheetMusicDisplay.ts` (`loadGuitarPro()`), `TabNote.ts` (`Techniques`), `src/Plugins/index.ts` | no |
+
+Read, but not drawn yet: whammy bar, vibrato, slides into and out of a note, and the harmonics' `<12>` in tablatures.
+
+The Guitar Pro reader is based on the Rust crate [guitarpro](https://github.com/slundi/guitarpro) (MIT, its license is in the
+folder). alphaTab (MPL-2.0) was used only to compare results: none of its code is here, and none may be copied here.

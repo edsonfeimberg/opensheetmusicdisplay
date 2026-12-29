@@ -4,6 +4,7 @@ import { VoiceEntry } from "./VoiceEntry";
 import { SourceStaffEntry } from "./SourceStaffEntry";
 import { Pitch } from "../../Common/DataObjects/Pitch";
 import { SourceMeasure } from "./SourceMeasure";
+import { TabTechniques } from "../../Plugins/GuitarPro/TabTechniques";
 
 /** One bend movement, measured in semitones rather than fret numbers. */
 export interface TabBendSegment {
@@ -25,6 +26,8 @@ export class TabNote extends Note {
     public FretVisible: boolean = true;
     /** Whether the fret number is drawn in parentheses, from `<notehead parentheses="yes">`. */
     public FretParentheses: boolean = false;
+    /** Techniques read from a Guitar Pro file, undefined for a note of a MusicXML. */
+    public Techniques: TabTechniques;
 
     private stringNumberTab: number; // there can also be string numbers for e.g. violin in treble clef.
     private fretNumber: number;
